@@ -1,0 +1,219 @@
+{
+  "data": {
+    "path": "data/Neonatal_ADR_Expanded_Dataset.csv",
+    "drug_col": "drug",
+    "adr_col": "adr",
+    "reason_col": "reason_for_use",
+    "outcome_text_col": "outcomes_raw",
+    "sex_col": "sex",
+    "age_raw_col": "age_raw",
+    "age_days_col": "age_days",
+    "weight_raw_col": "weight_raw",
+    "weight_kg_col": "weight_kg",
+    "existing_score_col": "severity_score",
+    "outcome_flag_columns": {},
+    "year_col": null,
+    "raw_reports_path": null,
+    "raw_multi_value_sep": ";"
+  },
+  "groups": {
+    "key_cols": [
+      "reason_for_use",
+      "outcomes_raw",
+      "sex",
+      "age_raw",
+      "weight_raw"
+    ],
+    "split_on_pair_repeat": false,
+    "merge_identical_reports": true,
+    "dedupe_within_report": true,
+    "expected_reports": 32441
+  },
+  "labels": {
+    "schemes": {
+      "strict": {
+        "DE": 4,
+        "LT": 3,
+        "HO": 2,
+        "DS": 2,
+        "CA": 2,
+        "RI": 1,
+        "OT": 0,
+        "NS": 0
+      },
+      "lenient": {
+        "DE": 4,
+        "LT": 3,
+        "DS": 3,
+        "CA": 3,
+        "HO": 2,
+        "RI": 1,
+        "OT": 0,
+        "NS": 0
+      }
+    },
+    "primary_scheme": "strict",
+    "tier_names": {
+      "4": "Death",
+      "3": "Life-threatening",
+      "2": "Hospitalisation/Disability/Congenital anomaly",
+      "1": "Required intervention",
+      "0": "Other medically important / non-serious"
+    },
+    "tasks": {
+      "binary_hosp": {
+        "type": "binary",
+        "positive_min_tier": 2
+      },
+      "binary_acute": {
+        "type": "binary",
+        "positive_min_tier": 3
+      },
+      "ordinal4": {
+        "type": "multiclass",
+        "merge": {
+          "0": 0,
+          "1": 0,
+          "2": 1,
+          "3": 2,
+          "4": 3
+        },
+        "class_names": [
+          "Other / RI / non-serious",
+          "Hosp/DS/CA",
+          "Life-threatening",
+          "Death"
+        ]
+      }
+    },
+    "include_legacy_5class": false
+  },
+  "features": {
+    "te_smoothing": 20,
+    "inner_folds": 5,
+    "neonate_max_days": 28,
+    "maternal_regex": "foetal|fetal|maternal|transplacental|in utero|during pregnancy|breast ?feeding|exposure via",
+    "primary_sets": [
+      "FS1_base",
+      "FS2_signal",
+      "FS3_combined"
+    ],
+    "secondary_sets": [
+      "FS0_demo",
+      "FS1_noTE",
+      "FS3_noTE"
+    ],
+    "primary_comparisons": [
+      [
+        "FS3_combined",
+        "FS1_base"
+      ],
+      [
+        "FS1_base",
+        "FS2_signal"
+      ],
+      [
+        "FS3_noTE",
+        "FS1_noTE"
+      ]
+    ]
+  },
+  "dpa": {
+    "min_count_signal": 3,
+    "prr_threshold": 2.0,
+    "chi2_threshold": 4.0,
+    "eb05_threshold": 2.0,
+    "mgps_max_fit_pairs": 200000,
+    "mgps_init": {
+      "alpha1": 0.2,
+      "beta1": 0.1,
+      "alpha2": 2.0,
+      "beta2": 4.0,
+      "p": 0.3333
+    }
+  },
+  "fuzzy": {
+    "mf_full_log2": 2.0,
+    "measure": {
+      "frequentist_any": 0.4,
+      "frequentist_second": 0.1,
+      "IC": 0.25,
+      "EBGM": 0.25
+    },
+    "n_bootstrap": 100,
+    "refit_prior": false,
+    "unstable_flip_rate": 0.1
+  },
+  "cv": {
+    "outer_folds": 5,
+    "val_fraction": 0.15,
+    "threshold_objective": "balanced_accuracy",
+    "seed": 2026,
+    "temporal_cutoff_year": null
+  },
+  "models": {
+    "primary_models": [
+      "LR",
+      "RF",
+      "ET",
+      "HistGBM",
+      "AdaBoost",
+      "MLP"
+    ],
+    "sensitivity_models": [
+      "HistGBM"
+    ],
+    "bootstrap_models": [
+      "HistGBM"
+    ],
+    "importance_model": "HistGBM",
+    "params": {
+      "LR": {
+        "C": 1.0,
+        "max_iter": 2000
+      },
+      "RF": {
+        "n_estimators": 200,
+        "min_samples_leaf": 3,
+        "max_samples": 0.3,
+        "n_jobs": -1
+      },
+      "ET": {
+        "n_estimators": 200,
+        "min_samples_leaf": 3,
+        "max_samples": 0.3,
+        "bootstrap": true,
+        "n_jobs": -1
+      },
+      "HistGBM": {
+        "max_iter": 400,
+        "learning_rate": 0.06,
+        "max_leaf_nodes": 63,
+        "l2_regularization": 1.0,
+        "early_stopping": true
+      },
+      "AdaBoost": {
+        "n_estimators": 200,
+        "learning_rate": 0.5
+      },
+      "MLP": {
+        "hidden_layer_sizes": [
+          64,
+          32
+        ],
+        "alpha": 0.0001,
+        "max_iter": 60,
+        "early_stopping": true
+      }
+    }
+  },
+  "stats": {
+    "n_bootstrap": 300,
+    "alpha": 0.05
+  },
+  "output": {
+    "dir": "results",
+    "importance_subsample": 50000,
+    "figure_dpi": 300
+  }
+}
