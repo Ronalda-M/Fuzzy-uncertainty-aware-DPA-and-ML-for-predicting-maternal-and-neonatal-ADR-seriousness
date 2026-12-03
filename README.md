@@ -1,4 +1,4 @@
-# Leakage-free re-analysis pipeline
+# Data Analysis pipeline
 
 ```bash
 pip install -r requirements.txt     # PyYAML not needed; settings are in config.json
